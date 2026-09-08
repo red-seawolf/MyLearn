@@ -1,0 +1,1129 @@
+<title>Work &amp; Savings Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+<style>
+/* ============================ tokens ============================ */
+:root{
+  --ground:#F4F6F8; --surface:#FFFFFF; --surface-2:#EDF0F4; --sunk:#E7EBF0;
+  --line:#DCE2E9; --line-strong:#C3CCD6;
+  --ink:#101720; --ink-2:#47535F; --muted:#75828F;
+  --brass:#8A6A1F; --brass-soft:#F3EBD6;
+  --s-pbi:#B45309; --s-code:#1D4ED8; --s-droid:#047857;
+  --s-pbi-soft:#FBEDE0; --s-code-soft:#E6ECFD; --s-droid-soft:#DFF1EA;
+  --neutral-mark:#9AA5B1;
+  --good:#046C4E; --warn:#8A5A00; --crit:#A4262C;
+  --shadow:0 1px 2px rgba(16,23,32,.06),0 8px 24px -12px rgba(16,23,32,.18);
+  --radius:10px;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --body:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;
+  --display:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0E1318; --surface:#161C23; --surface-2:#1D242C; --sunk:#11171D;
+    --line:#28313B; --line-strong:#3A4652;
+    --ink:#E9EDF2; --ink-2:#A8B3BF; --muted:#7C8794;
+    --brass:#D9B45C; --brass-soft:#2C2517;
+    --s-pbi:#CD8038; --s-code:#6188E0; --s-droid:#2FA57D;
+    --s-pbi-soft:#2A1E13; --s-code-soft:#151D2E; --s-droid-soft:#0F241D;
+    --neutral-mark:#5C6773;
+    --good:#3FBF8F; --warn:#D9A441; --crit:#E4707A;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0E1318; --surface:#161C23; --surface-2:#1D242C; --sunk:#11171D;
+  --line:#28313B; --line-strong:#3A4652;
+  --ink:#E9EDF2; --ink-2:#A8B3BF; --muted:#7C8794;
+  --brass:#D9B45C; --brass-soft:#2C2517;
+  --s-pbi:#CD8038; --s-code:#6188E0; --s-droid:#2FA57D;
+  --s-pbi-soft:#2A1E13; --s-code-soft:#151D2E; --s-droid-soft:#0F241D;
+  --neutral-mark:#5C6773;
+  --good:#3FBF8F; --warn:#D9A441; --crit:#E4707A;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:var(--body); font-size:15px; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{font-family:var(--display); text-wrap:balance; margin:0; font-weight:700; letter-spacing:-.015em}
+.num{font-family:var(--mono); font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px; margin:0 auto; padding:0 22px 96px}
+
+/* ============================ header ============================ */
+.topbar{
+  border-bottom:1px solid var(--line); background:var(--surface);
+  position:sticky; top:0; z-index:40;
+}
+.topbar-in{
+  max-width:1180px; margin:0 auto; padding:13px 22px;
+  display:flex; align-items:center; gap:18px; flex-wrap:wrap;
+}
+.brand{display:flex; align-items:baseline; gap:10px; margin-right:auto}
+.brand h1{font-size:19px}
+.brand .rev{
+  font-family:var(--mono); font-size:11px; color:var(--muted);
+  border:1px solid var(--line); border-radius:999px; padding:1px 8px;
+}
+.ctrl{display:flex; align-items:center; gap:7px}
+.ctrl label{font-size:11px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); font-weight:600}
+.seg{display:inline-flex; border:1px solid var(--line-strong); border-radius:8px; overflow:hidden}
+.seg button{
+  font:600 13px/1 var(--body); padding:7px 13px; border:0; cursor:pointer;
+  background:var(--surface); color:var(--ink-2);
+}
+.seg button[aria-pressed="true"]{background:var(--ink); color:var(--surface)}
+.seg button+button{border-left:1px solid var(--line-strong)}
+input,select,textarea{
+  font-family:var(--body); font-size:14px; color:var(--ink);
+  background:var(--surface); border:1px solid var(--line-strong);
+  border-radius:7px; padding:7px 9px;
+}
+input.num-in{font-family:var(--mono); font-variant-numeric:tabular-nums; text-align:right}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{
+  outline:2px solid var(--brass); outline-offset:2px;
+}
+.fx-in{width:72px}
+
+/* ============================ banners ============================ */
+.banner{
+  display:flex; gap:12px; align-items:flex-start; margin:18px 0 0;
+  padding:13px 16px; border-radius:var(--radius); font-size:13.5px; line-height:1.5;
+  border:1px solid var(--line);
+}
+.banner.demo{background:var(--brass-soft); border-color:var(--brass); color:var(--ink)}
+.banner.warn{background:var(--surface-2)}
+.banner strong{font-weight:600}
+.banner .b-act{margin-left:auto; flex-shrink:0}
+
+/* ============================ hero ============================ */
+.hero{
+  margin-top:22px; background:var(--surface); border:1px solid var(--line);
+  border-radius:14px; box-shadow:var(--shadow); overflow:hidden;
+}
+.hero-top{padding:26px 28px 22px; border-bottom:1px solid var(--line)}
+.eyebrow{
+  font-size:11px; text-transform:uppercase; letter-spacing:.1em;
+  color:var(--muted); font-weight:600; margin-bottom:10px;
+}
+.bignum{
+  font-family:var(--mono); font-weight:600; font-variant-numeric:tabular-nums;
+  font-size:clamp(38px,6.4vw,60px); line-height:1.02; letter-spacing:-.03em;
+  color:var(--brass); display:block;
+}
+.bignum-sub{font-size:14px; color:var(--ink-2); margin-top:9px; max-width:62ch}
+.hero-split{display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+.split-cell{padding:18px 28px; border-right:1px solid var(--line)}
+.split-cell:last-child{border-right:0}
+.split-cell .k{font-size:11.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); font-weight:600}
+.split-cell .v{font-family:var(--mono); font-variant-numeric:tabular-nums; font-size:24px; font-weight:600; margin-top:5px; letter-spacing:-.01em}
+.split-cell .n{font-size:12.5px; color:var(--muted); margin-top:3px}
+
+/* ============================ sections ============================ */
+section{margin-top:38px}
+.sec-head{display:flex; align-items:baseline; gap:14px; margin-bottom:6px; flex-wrap:wrap}
+.sec-head h2{font-size:20px}
+.sec-head .hint{font-size:13px; color:var(--muted); margin-left:auto}
+.sec-lede{font-size:14px; color:var(--ink-2); max-width:70ch; margin:0 0 18px}
+
+/* stream strip */
+.streams{display:grid; grid-template-columns:repeat(auto-fit,minmax(268px,1fr)); gap:14px}
+.stream{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:16px 17px; display:flex; flex-direction:column; gap:11px;
+}
+.stream-hd{display:flex; align-items:center; gap:9px}
+.dot{width:10px; height:10px; border-radius:3px; flex-shrink:0}
+.stream-hd .nm{font-weight:600; font-size:14.5px}
+.stream-hd .ct{
+  margin-left:auto; font-family:var(--mono); font-size:12px; color:var(--ink-2);
+  background:var(--surface-2); border-radius:999px; padding:2px 9px;
+}
+.stream-rows{display:flex; flex-direction:column; gap:6px}
+.srow{display:flex; align-items:baseline; gap:10px; font-size:13px}
+.srow .sk{color:var(--muted)}
+.srow .sv{margin-left:auto; font-family:var(--mono); font-variant-numeric:tabular-nums; font-weight:500}
+.verdict{
+  font-size:12.5px; font-weight:600; padding:5px 9px; border-radius:6px;
+  display:inline-flex; align-items:center; gap:6px; align-self:flex-start;
+}
+.verdict.fast{background:var(--s-droid-soft); color:var(--good)}
+.verdict.par{background:var(--surface-2); color:var(--ink-2)}
+.verdict.slow{background:var(--surface-2); color:var(--warn)}
+
+/* charts */
+.charts{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+@media(max-width:860px){.charts{grid-template-columns:1fr}}
+.card{
+  background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--radius); padding:18px 20px 16px;
+}
+.card h3{font-size:15px; margin-bottom:3px}
+.card .sub{font-size:12.5px; color:var(--muted); margin-bottom:15px}
+.legend{display:flex; gap:15px; flex-wrap:wrap; margin-bottom:13px; font-size:12.5px; color:var(--ink-2)}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.chart-scroll{overflow-x:auto}
+svg{display:block; max-width:100%}
+.axis-ln{stroke:var(--line); stroke-width:1}
+.grid-ln{stroke:var(--line); stroke-width:1; stroke-dasharray:2 4}
+.ax-tx{fill:var(--muted); font-family:var(--mono); font-size:10.5px}
+.lbl-tx{fill:var(--ink-2); font-family:var(--body); font-size:12px}
+.val-tx{fill:var(--ink); font-family:var(--mono); font-size:11.5px; font-weight:500}
+
+/* ledger */
+.tablewrap{overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface)}
+table{border-collapse:collapse; width:100%; min-width:940px; font-size:13.5px}
+thead th{
+  text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.07em;
+  color:var(--muted); font-weight:600; padding:11px 13px;
+  border-bottom:1px solid var(--line); background:var(--surface-2); white-space:nowrap;
+}
+thead th.r,td.r{text-align:right}
+tbody td{padding:10px 13px; border-bottom:1px solid var(--line); vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.is-demo{opacity:.72}
+td.r{font-family:var(--mono); font-variant-numeric:tabular-nums}
+.chip{
+  display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600;
+  padding:3px 9px; border-radius:999px; white-space:nowrap;
+}
+.chip.pbi{background:var(--s-pbi-soft); color:var(--s-pbi)}
+.chip.code{background:var(--s-code-soft); color:var(--s-code)}
+.chip.droid{background:var(--s-droid-soft); color:var(--s-droid)}
+.ttl{font-weight:500}
+.ttl small{display:block; color:var(--muted); font-weight:400; font-size:11.5px; font-family:var(--mono)}
+.tag-demo{
+  font-family:var(--mono); font-size:10px; letter-spacing:.06em; color:var(--warn);
+  border:1px solid currentColor; border-radius:4px; padding:0 4px; margin-left:7px;
+}
+.rowbtn{
+  background:none; border:1px solid var(--line-strong); color:var(--ink-2);
+  border-radius:6px; padding:4px 9px; font:500 12px var(--body); cursor:pointer;
+}
+.rowbtn:hover{border-color:var(--crit); color:var(--crit)}
+.rowbtn+.rowbtn{margin-left:6px}
+
+/* buttons */
+.btn{
+  font:600 13.5px/1 var(--body); padding:9px 15px; border-radius:8px; cursor:pointer;
+  border:1px solid var(--line-strong); background:var(--surface); color:var(--ink);
+}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--brass); border-color:var(--brass); color:#fff}
+:root[data-theme="dark"] .btn.primary,
+:root:not([data-theme="light"]) .btn.primary{color:#1A1508}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .btn.primary{color:#fff}}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn-row{display:flex; gap:10px; flex-wrap:wrap; margin-top:16px}
+
+/* forms / panels */
+.panel{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:20px 22px; margin-top:14px;
+}
+.grid-form{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px}
+.field{display:flex; flex-direction:column; gap:5px}
+.field label{font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:600}
+.field .help{font-size:11.5px; color:var(--muted); line-height:1.4}
+textarea{width:100%; min-height:150px; font-family:var(--mono); font-size:12px; resize:vertical}
+details.disclosure{border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); margin-top:14px}
+details.disclosure summary{
+  cursor:pointer; padding:14px 20px; font-weight:600; font-size:14.5px;
+  list-style:none; display:flex; align-items:center; gap:9px;
+}
+details.disclosure summary::-webkit-details-marker{display:none}
+details.disclosure summary::before{content:"+"; font-family:var(--mono); color:var(--muted); font-weight:400}
+details.disclosure[open] summary::before{content:"−"}
+details.disclosure .dbody{padding:0 20px 20px}
+.status{font-size:12.5px; color:var(--muted); margin-top:10px; font-family:var(--mono)}
+.status.ok{color:var(--good)}
+.status.bad{color:var(--crit)}
+
+/* tooltip */
+#tip{
+  position:fixed; pointer-events:none; z-index:80; opacity:0; transition:opacity .12s;
+  background:var(--ink); color:var(--ground); font-size:12px; line-height:1.45;
+  padding:7px 10px; border-radius:7px; max-width:230px; box-shadow:var(--shadow);
+}
+#tip .tt{font-weight:600; margin-bottom:2px}
+#tip .tv{font-family:var(--mono); font-variant-numeric:tabular-nums}
+
+footer{
+  margin-top:44px; padding-top:20px; border-top:1px solid var(--line);
+  font-size:12.5px; color:var(--muted); line-height:1.65;
+}
+footer a{color:var(--ink-2)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important}}
+</style>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <h1>Work &amp; Savings Ledger</h1>
+      <span class="rev" id="rev">local</span>
+    </div>
+    <div class="ctrl">
+      <label for="cur">Currency</label>
+      <span class="seg" id="cur" role="group" aria-label="Display currency">
+        <button type="button" data-cur="THB" aria-pressed="true">฿ THB</button>
+        <button type="button" data-cur="USD" aria-pressed="false">$ USD</button>
+      </span>
+    </div>
+    <div class="ctrl">
+      <label for="fx">FX</label>
+      <input class="num-in fx-in" id="fx" type="number" step="0.01" min="1" value="32.87" aria-label="Thai baht per US dollar">
+      <span style="font-size:12px;color:var(--muted)">฿/$</span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div id="banners"></div>
+
+  <div class="hero">
+    <div class="hero-top">
+      <div class="eyebrow">Total value returned to the company</div>
+      <span class="bignum" id="heroTotal">—</span>
+      <p class="bignum-sub" id="heroSub"></p>
+    </div>
+    <div class="hero-split" id="heroSplit"></div>
+  </div>
+
+  <section>
+    <div class="sec-head">
+      <h2>Where the work sits against the global benchmark</h2>
+      <span class="hint" id="streamHint"></span>
+    </div>
+    <p class="sec-lede">Benchmark hours are what the same deliverable takes at published industry
+      norms. Building faster than benchmark is a productivity result — it is reported here but
+      deliberately kept out of the savings total, so nothing is counted twice.</p>
+    <div class="streams" id="streams"></div>
+  </section>
+
+  <section>
+    <div class="charts">
+      <div class="card">
+        <h3>Your hours vs the global benchmark</h3>
+        <p class="sub">Total build hours per stream. Shorter is faster.</p>
+        <div class="legend" id="legend1"></div>
+        <div class="chart-scroll"><div id="chart1"></div></div>
+      </div>
+      <div class="card">
+        <h3>Cumulative saving, five years</h3>
+        <p class="sub">One-off avoided cost lands in year 1; recurring time saved compounds.</p>
+        <div class="legend" id="legend2"></div>
+        <div class="chart-scroll"><div id="chart2"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>The ledger</h2>
+      <span class="hint" id="ledgerHint"></span>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr>
+        <th>Stream</th><th>Deliverable</th>
+        <th class="r">Your&nbsp;hrs</th><th class="r">Benchmark</th>
+        <th class="r">Recurring&nbsp;/yr</th><th class="r">Avoided&nbsp;(once)</th>
+        <th class="r">Year‑1 total</th><th></th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+    <div class="btn-row">
+      <button class="btn primary" id="btnAdd">Add work item</button>
+      <button class="btn" id="btnImport">Import from scan</button>
+      <button class="btn" id="btnCsv">Download CSV</button>
+      <button class="btn" id="btnClearDemo" hidden>Clear examples</button>
+    </div>
+    <div id="addPanelHost"></div>
+    <div id="importPanelHost"></div>
+  </section>
+
+  <details class="disclosure" id="settings">
+    <summary>Rates &amp; assumptions</summary>
+    <div class="dbody">
+      <p class="sec-lede">Defaults are sourced in <span class="num">docs/benchmarks.md</span>.
+        Change them here and every figure above recalculates.</p>
+      <div class="grid-form" id="settingsForm"></div>
+      <div class="status" id="setStatus"></div>
+    </div>
+  </details>
+
+  <footer>
+    <strong>How the two models work.</strong>
+    Recurring saving = (manual hours per run × runs per year − your upkeep) × your internal rate;
+    it repeats every year. Avoided cost = agency quote − what it cost you to build it in-house;
+    counted once, in the year delivered. Speed against benchmark is reported separately and never
+    added to the total.
+    <br><br>
+    Benchmarks: Forrester TEI of Microsoft Power BI (125 saved hours per BI user per year, 366% three‑year ROI);
+    published Android build ranges of $30k–$150k; regional contract rates of $30–70/hr in Asia against
+    $100–200/hr in North America. Internal cost derives from PayScale Thailand plus a 1.4× employer burden.
+    Full workings and every source: <span class="num">docs/benchmarks.md</span>.
+  </footer>
+</div>
+
+<div id="tip" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   Work & Savings Ledger
+   Two savings models, kept strictly separate so nothing double-counts:
+     A. recurring time saved  — repeats every year
+     B. outsourcing avoided   — counted once, in the year delivered
+   Speed vs benchmark is reported but never added to money.
+   ===================================================================== */
+
+const STREAMS = [
+  { id:"Power BI", cls:"pbi",   varName:"--s-pbi"   },
+  { id:"VS Code",  cls:"code",  varName:"--s-code"  },
+  { id:"Android",  cls:"droid", varName:"--s-droid" },
+];
+const streamMeta = (id) => STREAMS.find(s => s.id === id) || STREAMS[1];
+
+/* Benchmark build-hours. Power BI and Android trace to published figures
+   (see docs/benchmarks.md); VS Code tooling has no published benchmark and
+   is derived from regional contract rates — flagged as such in the UI. */
+const BENCH = {
+  "Power BI": { simple:8,   standard:24,  complex:60   },
+  "VS Code":  { simple:6,   standard:20,  complex:50   },
+  "Android":  { simple:350, standard:500, complex:1000 },
+};
+const BENCH_SOURCED = { "Power BI":true, "Android":true, "VS Code":false };
+
+const DEFAULTS = {
+  currency:"THB", fx:32.87,
+  internalRateTHB:400,        // PayScale TH avg x1.4 burden / 170h
+  agencyScenario:"local",     // conservative by default
+  agencyLocalTHB:1200,        // Asia contract band at current FX
+  agencyGlobalUSD:120,        // mid of US 100-200 / W.Europe 80-150
+};
+
+/* Example rows shown ONLY while the ledger is empty. Never written to
+   storage, never counted as the user's own figures. */
+const DEMO = [
+  { stream:"Power BI", title:"Daily Sales & Margin Report", complexity:"standard",
+    yourHours:18, manualHoursPerRun:4, runsPerYear:52, upkeepHoursPerYear:6, delivered:"2026-02-11" },
+  { stream:"Power BI", title:"Inventory Ageing KPI", complexity:"simple",
+    yourHours:6, manualHoursPerRun:2.5, runsPerYear:12, upkeepHoursPerYear:2, delivered:"2026-04-03" },
+  { stream:"VS Code", title:"Stock CSV cleaner (Python)", complexity:"standard",
+    yourHours:14, manualHoursPerRun:3, runsPerYear:52, upkeepHoursPerYear:4, delivered:"2026-03-20" },
+  { stream:"Android", title:"Warehouse Scanner app", complexity:"standard",
+    yourHours:180, manualHoursPerRun:0.5, runsPerYear:250, upkeepHoursPerYear:20, delivered:"2026-06-30" },
+].map((d,i) => ({ ...d, id:"demo-"+i, demo:true, source:"example" }));
+
+/* ------------------------------------------------------------------ state */
+let settings = { ...DEFAULTS };
+let items = [];
+let db = null, downloads = null;
+let unsubItems = null, unsubSettings = null;
+
+const $  = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const num = (v, d=0) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
+
+const showing = () => items.length ? items : DEMO;
+const isDemo  = () => items.length === 0;
+
+/* --------------------------------------------------------------- money */
+function agencyRateTHB(){
+  return settings.agencyScenario === "global"
+    ? num(settings.agencyGlobalUSD, 120) * num(settings.fx, 32.87)
+    : num(settings.agencyLocalTHB, 1200);
+}
+function fmtMoney(thb, opts={}){
+  const cur = settings.currency;
+  const v = cur === "USD" ? thb / num(settings.fx, 32.87) : thb;
+  const sym = cur === "USD" ? "$" : "฿";
+  const digits = opts.precise && Math.abs(v) < 1000 ? 2 : 0;
+  return sym + v.toLocaleString("en-US", { minimumFractionDigits:digits, maximumFractionDigits:digits });
+}
+function fmtHours(h){
+  return h.toLocaleString("en-US", { maximumFractionDigits: h < 10 ? 1 : 0 }) + " h";
+}
+
+/* ------------------------------------------------------- item computation */
+function benchFor(it){
+  const explicit = num(it.benchmarkHours, 0);
+  if (explicit > 0) return explicit;
+  const table = BENCH[it.stream] || BENCH["VS Code"];
+  return table[it.complexity] ?? table.standard;
+}
+function compute(it){
+  const yourHours = num(it.yourHours);
+  const bench     = benchFor(it);
+
+  // Model A — recurring
+  const grossAnnual  = num(it.manualHoursPerRun) * num(it.runsPerYear);
+  const annualHours  = Math.max(0, grossAnnual - num(it.upkeepHoursPerYear));
+  const recurringTHB = annualHours * num(settings.internalRateTHB, 400);
+
+  // Model B — avoided, once
+  const quoteTHB   = bench * agencyRateTHB();
+  const buildTHB   = yourHours * num(settings.internalRateTHB, 400);
+  const avoidedTHB = Math.max(0, quoteTHB - buildTHB);
+
+  // Benchmark position — reported only, never money
+  const deltaH = bench - yourHours;
+  const ratio  = yourHours > 0 ? bench / yourHours : null;
+
+  return { yourHours, bench, annualHours, recurringTHB, quoteTHB, buildTHB,
+           avoidedTHB, year1THB: recurringTHB + avoidedTHB, deltaH, ratio };
+}
+function totals(list){
+  const t = { count:list.length, yourHours:0, bench:0, annualHours:0,
+              recurringTHB:0, avoidedTHB:0, year1THB:0, buildTHB:0, quoteTHB:0 };
+  for (const it of list){
+    const c = compute(it);
+    t.yourHours += c.yourHours; t.bench += c.bench;
+    t.annualHours += c.annualHours; t.recurringTHB += c.recurringTHB;
+    t.avoidedTHB += c.avoidedTHB; t.year1THB += c.year1THB;
+    t.buildTHB += c.buildTHB; t.quoteTHB += c.quoteTHB;
+  }
+  return t;
+}
+
+/* ============================== rendering ============================== */
+function renderBanners(){
+  const host = $("#banners"); let html = "";
+  if (isDemo()){
+    html += `<div class="banner demo">
+      <div><strong>These four rows are examples, not your work.</strong>
+      They show how the two savings models behave. Run the scanner on your PC and
+      press <em>Import from scan</em>, or press <em>Add work item</em> — the examples
+      disappear the moment one real item exists.</div></div>`;
+  }
+  if (!db){
+    html += `<div class="banner warn">
+      <div><strong>Saving to this browser only.</strong> The shared store is not available
+      in this view, so entries live in local storage on this device and will not follow you
+      to another browser.</div></div>`;
+  }
+  host.innerHTML = html;
+  $("#btnClearDemo").hidden = true;
+}
+
+function renderHero(){
+  const t = totals(showing());
+  $("#heroTotal").textContent = fmtMoney(t.year1THB);
+  const five = t.avoidedTHB + t.recurringTHB * 5;
+  $("#heroSub").innerHTML = isDemo()
+    ? `Year‑one value across the four <strong>example</strong> items. Replace them with your own work to get your real figure.`
+    : `Year‑one value across <strong>${t.count}</strong> deliverable${t.count===1?"":"s"} —
+       ${fmtMoney(t.recurringTHB)} of recurring time saved plus ${fmtMoney(t.avoidedTHB)} of build cost avoided.
+       Over five years this reaches <strong>${fmtMoney(five)}</strong>.`;
+
+  const cells = [
+    { k:"Deliverables", v:String(t.count), n:`${fmtHours(t.yourHours)} of your time` },
+    { k:"Recurring, every year", v:fmtMoney(t.recurringTHB), n:`${fmtHours(t.annualHours)} of manual work removed per year` },
+    { k:"Build cost avoided", v:fmtMoney(t.avoidedTHB), n:"counted once, in the year delivered" },
+    { k:"Five‑year outlook", v:fmtMoney(five), n:"avoided once + recurring × 5" },
+  ];
+  $("#heroSplit").innerHTML = cells.map(c => `
+    <div class="split-cell">
+      <div class="k">${esc(c.k)}</div>
+      <div class="v">${esc(c.v)}</div>
+      <div class="n">${esc(c.n)}</div>
+    </div>`).join("");
+}
+
+function renderStreams(){
+  const list = showing();
+  const host = $("#streams");
+  host.innerHTML = STREAMS.map(s => {
+    const mine = list.filter(i => i.stream === s.id);
+    const t = totals(mine);
+    if (!mine.length){
+      return `<div class="stream">
+        <div class="stream-hd"><span class="dot" style="background:var(${s.varName})"></span>
+          <span class="nm">${esc(s.id)}</span><span class="ct">0</span></div>
+        <div class="srow"><span class="sk">Nothing logged in this stream yet.</span></div>
+      </div>`;
+    }
+    const ratio = t.yourHours > 0 ? t.bench / t.yourHours : null;
+    let vClass = "par", vText = "About benchmark pace";
+    if (ratio && ratio >= 1.15){ vClass = "fast"; vText = `${Math.round((ratio-1)*100)}% faster than benchmark`; }
+    else if (ratio && ratio <= 0.87){ vClass = "slow"; vText = `${Math.round((1/ratio-1)*100)}% over benchmark`; }
+    const note = BENCH_SOURCED[s.id] ? "" :
+      `<div class="srow"><span class="sk" style="font-size:11.5px">Benchmark derived from contract rates — no published figure exists for internal tooling.</span></div>`;
+    return `<div class="stream">
+      <div class="stream-hd"><span class="dot" style="background:var(${s.varName})"></span>
+        <span class="nm">${esc(s.id)}</span><span class="ct">${t.count}</span></div>
+      <div class="stream-rows">
+        <div class="srow"><span class="sk">Your build time</span><span class="sv">${fmtHours(t.yourHours)}</span></div>
+        <div class="srow"><span class="sk">Global benchmark</span><span class="sv">${fmtHours(t.bench)}</span></div>
+        <div class="srow"><span class="sk">Recurring saving / yr</span><span class="sv">${fmtMoney(t.recurringTHB)}</span></div>
+        <div class="srow"><span class="sk">Build cost avoided</span><span class="sv">${fmtMoney(t.avoidedTHB)}</span></div>
+      </div>
+      <span class="verdict ${vClass}">${esc(vText)}</span>
+      ${note}
+    </div>`;
+  }).join("");
+
+  const t = totals(list);
+  const r = t.yourHours > 0 ? t.bench / t.yourHours : null;
+  $("#streamHint").textContent = r
+    ? `Overall: ${fmtHours(t.yourHours)} spent against ${fmtHours(t.bench)} of benchmark`
+    : "";
+}
+
+/* ------------------------------------------------------------- tooltip */
+const tip = $("#tip");
+function bindTip(el, title, value){
+  const show = (e) => {
+    tip.innerHTML = `<div class="tt">${esc(title)}</div><div class="tv">${esc(value)}</div>`;
+    tip.style.opacity = "1";
+    const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = e.clientX + pad, y = e.clientY - h - pad;
+    if (x + w > innerWidth - 8) x = e.clientX - w - pad;
+    if (y < 8) y = e.clientY + pad;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  };
+  el.addEventListener("mouseenter", show);
+  el.addEventListener("mousemove", show);
+  el.addEventListener("mouseleave", () => { tip.style.opacity = "0"; });
+  el.style.cursor = "default";
+}
+const SVGNS = "http://www.w3.org/2000/svg";
+function svgEl(name, attrs){
+  const e = document.createElementNS(SVGNS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+
+/* --------------------------------------------- chart 1: hours vs benchmark */
+/* Small multiples: the streams differ by an order of magnitude (a report is
+   tens of hours, an app is hundreds), so one shared scale would flatten two
+   of the three panels into invisible slivers. Each stream gets its own
+   scale, stated on the panel, and every bar is directly labelled. */
+function renderChart1(){
+  const host = $("#chart1"); host.innerHTML = "";
+  const list = showing();
+  const rows = STREAMS.map(s => {
+    const t = totals(list.filter(i => i.stream === s.id));
+    return { name:s.id, varName:s.varName, mine:t.yourHours, bench:t.bench, n:t.count };
+  }).filter(r => r.n > 0);
+
+  $("#legend1").innerHTML =
+    `<span><span class="dot" style="background:var(--ink-2)"></span>Your hours</span>
+     <span><span class="dot" style="background:var(--neutral-mark)"></span>Global benchmark</span>
+     <span style="color:var(--muted)">each panel on its own scale</span>`;
+
+  if (!rows.length){ host.innerHTML = `<p class="sub">No items yet.</p>`; return; }
+
+  const W = 470, L = 88, R = 70, BH = 17, GAP = 5, TITLE = 19, PAD = 20;
+  const FH = TITLE + BH + GAP + BH + PAD;         // one facet
+  const PW = W - L - R, H = rows.length * FH + 4;
+
+  const svg = svgEl("svg", { viewBox:`0 0 ${W} ${H}`, width:W, height:H, role:"img",
+    "aria-label":"Your build hours against the global benchmark for each stream, each panel on its own scale" });
+
+  rows.forEach((r, i) => {
+    const top = i * FH + 4;
+    const max = Math.max(r.mine, r.bench, 1);
+    const x = (v) => (v / max) * PW;
+
+    const title = svgEl("text", { x:0, y:top + 11, class:"lbl-tx", "font-weight":"600" });
+    title.textContent = r.name;
+    svg.appendChild(title);
+
+    const scale = svgEl("text", { x:W, y:top + 11, class:"ax-tx", "text-anchor":"end" });
+    scale.textContent = `0–${Math.round(max).toLocaleString("en-US")} h`;
+    svg.appendChild(scale);
+
+    const bars = [
+      { v:r.mine,  fill:`var(${r.varName})`,   role:"You" },
+      { v:r.bench, fill:"var(--neutral-mark)", role:"Benchmark" },
+    ];
+    bars.forEach((b, k) => {
+      const by = top + TITLE + k * (BH + GAP);
+      const role = svgEl("text", { x:L - 10, y:by + BH - 4, class:"ax-tx", "text-anchor":"end" });
+      role.textContent = b.role;
+      svg.appendChild(role);
+
+      const w = Math.max(x(b.v), b.v > 0 ? 2 : 0);
+      const rect = svgEl("rect", { x:L, y:by, width:w, height:BH, rx:4, fill:b.fill });
+      bindTip(rect, `${r.name} — ${b.role === "You" ? "your hours" : "global benchmark"}`, fmtHours(b.v));
+      svg.appendChild(rect);
+
+      const vt = svgEl("text", { x:L + w + 8, y:by + BH - 4, class:"val-tx" });
+      vt.textContent = fmtHours(b.v);
+      svg.appendChild(vt);
+    });
+
+    // facet baseline, anchoring both bars to a common zero
+    const base = top + TITLE + 2*BH + GAP + 5;
+    svg.appendChild(svgEl("line", { x1:L, y1:base, x2:L + PW, y2:base, class:"axis-ln" }));
+  });
+
+  host.appendChild(svg);
+}
+
+/* ------------------------------------------- chart 2: cumulative 5 years */
+function renderChart2(){
+  const host = $("#chart2"); host.innerHTML = "";
+  const t = totals(showing());
+
+  $("#legend2").innerHTML =
+    `<span><span class="dot" style="background:var(--brass)"></span>Cumulative value</span>
+     <span><span class="dot" style="background:var(--neutral-mark)"></span>One‑off avoided cost</span>`;
+
+  const pts = [];
+  for (let y = 1; y <= 5; y++) pts.push({ y, v: t.avoidedTHB + t.recurringTHB * y });
+  const max = Math.max(...pts.map(p => p.v), 1);
+
+  const L = 90, R = 22, TOP = 20, BOT = 30;
+  const W = 470, H = 220, PW = W - L - R, PH = H - TOP - BOT;
+  const px = (i) => L + (PW / (pts.length - 1)) * i;
+  const py = (v) => TOP + PH - (v / max) * PH;
+
+  const svg = svgEl("svg", { viewBox:`0 0 ${W} ${H}`, width:W, height:H,
+                             role:"img", "aria-label":"Cumulative saving over five years" });
+
+  const ticks = 4;
+  for (let i = 0; i <= ticks; i++){
+    const v = (max / ticks) * i, y = py(v);
+    svg.appendChild(svgEl("line", { x1:L, y1:y, x2:L + PW, y2:y, class:"grid-ln" }));
+    const tx = svgEl("text", { x:L - 10, y:y + 3.5, class:"ax-tx", "text-anchor":"end" });
+    tx.textContent = fmtMoney(v);
+    svg.appendChild(tx);
+  }
+
+  // the one-off floor: what year 1 starts from
+  if (t.avoidedTHB > 0){
+    svg.appendChild(svgEl("line", { x1:L, y1:py(t.avoidedTHB), x2:L + PW, y2:py(t.avoidedTHB),
+                                    stroke:"var(--neutral-mark)", "stroke-width":1.5, "stroke-dasharray":"5 4" }));
+  }
+
+  const area = `M ${px(0)} ${py(0)} ` + pts.map((p,i) => `L ${px(i)} ${py(p.v)}`).join(" ") +
+               ` L ${px(pts.length-1)} ${py(0)} Z`;
+  svg.appendChild(svgEl("path", { d:area, fill:"var(--brass)", "fill-opacity":".14", stroke:"none" }));
+  svg.appendChild(svgEl("path", { d:pts.map((p,i) => `${i?"L":"M"} ${px(i)} ${py(p.v)}`).join(" "),
+                                  fill:"none", stroke:"var(--brass)", "stroke-width":2,
+                                  "stroke-linejoin":"round", "stroke-linecap":"round" }));
+
+  pts.forEach((p, i) => {
+    const last = i === pts.length - 1;
+    const c = svgEl("circle", { cx:px(i), cy:py(p.v), r:last?5.5:4,
+                                fill:"var(--brass)", stroke:"var(--surface)", "stroke-width":2 });
+    bindTip(c, `Year ${p.y}`, fmtMoney(p.v));
+    svg.appendChild(c);
+    const xt = svgEl("text", { x:px(i), y:H - 10, class:"ax-tx", "text-anchor":"middle" });
+    xt.textContent = "Y" + p.y;
+    svg.appendChild(xt);
+  });
+
+  // direct-label only the endpoint, never every point — kept inside the viewBox
+  const lastP = pts[pts.length - 1];
+  const ly = Math.max(TOP + 9, py(lastP.v) - 13);
+  const lt = svgEl("text", { x:L + PW - 11, y:ly, class:"val-tx", "text-anchor":"end" });
+  lt.textContent = fmtMoney(lastP.v);
+  svg.appendChild(lt);
+
+  svg.appendChild(svgEl("line", { x1:L, y1:TOP + PH, x2:L + PW, y2:TOP + PH, class:"axis-ln" }));
+  host.appendChild(svg);
+}
+
+/* ------------------------------------------------------------- ledger */
+function renderTable(){
+  const list = showing();
+  const body = $("#tbody");
+  body.innerHTML = list.map(it => {
+    const c = compute(it);
+    const m = streamMeta(it.stream);
+    const pace = c.ratio == null ? "—"
+      : c.ratio >= 1.15 ? `${Math.round((c.ratio-1)*100)}% faster`
+      : c.ratio <= 0.87 ? `${Math.round((1/c.ratio-1)*100)}% over` : "on pace";
+    return `<tr class="${it.demo ? "is-demo" : ""}">
+      <td><span class="chip ${m.cls}">${esc(it.stream)}</span></td>
+      <td><span class="ttl">${esc(it.title)}${it.demo ? '<span class="tag-demo">EXAMPLE</span>' : ""}
+          <small>${esc(it.complexity || "standard")}${it.delivered ? " · " + esc(it.delivered) : ""}</small></span></td>
+      <td class="r">${fmtHours(c.yourHours)}</td>
+      <td class="r">${fmtHours(c.bench)}<br><small style="color:var(--muted)">${esc(pace)}</small></td>
+      <td class="r">${fmtMoney(c.recurringTHB)}<br><small style="color:var(--muted)">${fmtHours(c.annualHours)}/yr</small></td>
+      <td class="r">${fmtMoney(c.avoidedTHB)}</td>
+      <td class="r"><strong>${fmtMoney(c.year1THB)}</strong></td>
+      <td class="r">${it.demo ? "" :
+        `<button class="rowbtn" data-del="${esc(it.id)}">Remove</button>`}</td>
+    </tr>`;
+  }).join("");
+
+  body.querySelectorAll("[data-del]").forEach(b =>
+    b.addEventListener("click", () => removeItem(b.dataset.del)));
+
+  const t = totals(list);
+  $("#ledgerHint").textContent =
+    `${t.count} item${t.count===1?"":"s"} · ${fmtHours(t.yourHours)} logged`;
+  $("#btnClearDemo").hidden = true;
+}
+
+function renderAll(){
+  renderBanners(); renderHero(); renderStreams();
+  renderChart1(); renderChart2(); renderTable();
+}
+
+/* ============================ persistence ============================ */
+const LS_ITEMS = "wsl.items.v1", LS_SET = "wsl.settings.v1";
+
+function lsRead(key, fallback){
+  try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; }
+  catch { return fallback; }
+}
+function lsWrite(key, val){
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch { /* private mode — in-memory only */ }
+}
+
+async function saveSettings(){
+  if (db){
+    try { await db.doc("config/settings").set({ ...settings, updatedAt:new Date().toISOString() }); }
+    catch (e){ setStatus("#setStatus", "Could not save settings: " + (e && e.message || e), true); return; }
+  } else {
+    lsWrite(LS_SET, settings);
+  }
+}
+async function addItem(item){
+  if (db){
+    const ref = db.collection("items").doc();
+    await ref.set({ ...item, id:ref.id, createdAt:new Date().toISOString() });
+  } else {
+    item.id = item.id || ("l-" + Date.now() + "-" + Math.random().toString(36).slice(2,8));
+    items = items.concat(item); lsWrite(LS_ITEMS, items); renderAll();
+  }
+}
+async function addMany(list){
+  if (db){
+    for (const it of list){
+      const ref = db.collection("items").doc();
+      await ref.set({ ...it, id:ref.id, createdAt:new Date().toISOString() });
+    }
+  } else {
+    const stamped = list.map((it,i) => ({ ...it,
+      id:"l-" + Date.now() + "-" + i + "-" + Math.random().toString(36).slice(2,6) }));
+    items = items.concat(stamped); lsWrite(LS_ITEMS, items); renderAll();
+  }
+}
+async function removeItem(id){
+  if (db){
+    try { await db.collection("items").doc(id).delete(); }
+    catch (e){ alert("Could not remove that row: " + (e && e.message || e)); }
+  } else {
+    items = items.filter(i => i.id !== id); lsWrite(LS_ITEMS, items); renderAll();
+  }
+}
+
+async function connect(){
+  try { db = await claude.use("db"); } catch { db = null; }
+  try { downloads = await claude.use("downloads"); } catch { downloads = null; }
+
+  $("#btnCsv").hidden = !downloads;
+
+  if (!db){
+    items = lsRead(LS_ITEMS, []);
+    settings = { ...DEFAULTS, ...lsRead(LS_SET, {}) };
+    $("#rev").textContent = "this browser";
+    syncControls(); renderAll(); return;
+  }
+
+  $("#rev").textContent = "shared";
+
+  unsubSettings = db.doc("config/settings").onSnapshot(
+    (snap) => {
+      if (snap.exists) settings = { ...DEFAULTS, ...snap.data() };
+      syncControls(); renderAll();
+    },
+    (e) => setStatus("#setStatus", "Settings sync stopped: " + e.code, true)
+  );
+
+  unsubItems = db.collection("items").onSnapshot(
+    (snap) => {
+      items = snap.docs.map(d => ({ ...d.data(), id:d.id }));
+      items.sort((a,b) => String(b.delivered||"").localeCompare(String(a.delivered||"")));
+      renderAll();
+    },
+    (e) => {
+      setStatus("#setStatus", "Ledger sync stopped: " + e.code, true);
+      $("#banners").insertAdjacentHTML("beforeend",
+        `<div class="banner warn"><div><strong>Live sync stopped (${esc(e.code)}).</strong>
+         Reload the page to reconnect.</div></div>`);
+    }
+  );
+}
+
+/* ============================== controls ============================== */
+function setStatus(sel, msg, bad){
+  const el = $(sel); if (!el) return;
+  el.textContent = msg;
+  el.className = "status" + (bad ? " bad" : msg ? " ok" : "");
+}
+function syncControls(){
+  $$("#cur button").forEach(b =>
+    b.setAttribute("aria-pressed", String(b.dataset.cur === settings.currency)));
+  const fx = $("#fx"); if (document.activeElement !== fx) fx.value = settings.fx;
+  renderSettingsForm();
+}
+
+function renderSettingsForm(){
+  const host = $("#settingsForm");
+  if (host.dataset.built === "1"){
+    const g = (n) => host.querySelector(`[name="${n}"]`);
+    if (document.activeElement?.name !== "internalRateTHB") g("internalRateTHB").value = settings.internalRateTHB;
+    if (document.activeElement?.name !== "agencyLocalTHB")  g("agencyLocalTHB").value  = settings.agencyLocalTHB;
+    if (document.activeElement?.name !== "agencyGlobalUSD") g("agencyGlobalUSD").value = settings.agencyGlobalUSD;
+    g("agencyScenario").value = settings.agencyScenario;
+    updateRateEcho(); return;
+  }
+  host.dataset.built = "1";
+  host.innerHTML = `
+    <div class="field">
+      <label for="s-int">Your internal cost (฿ / hour)</label>
+      <input class="num-in" id="s-int" name="internalRateTHB" type="number" min="1" step="10" value="${settings.internalRateTHB}">
+      <span class="help">PayScale Thailand average × 1.4 employer burden ÷ 170 h ≈ ฿356. Bangkok senior ≈ ฿813.</span>
+    </div>
+    <div class="field">
+      <label for="s-scen">Outsourcing comparison</label>
+      <select id="s-scen" name="agencyScenario">
+        <option value="local">Local agency (Thailand)</option>
+        <option value="global">Global agency (US / W. Europe)</option>
+      </select>
+      <span class="help">Which quote you are avoiding. Local is the conservative choice.</span>
+    </div>
+    <div class="field">
+      <label for="s-loc">Local agency (฿ / hour)</label>
+      <input class="num-in" id="s-loc" name="agencyLocalTHB" type="number" min="1" step="50" value="${settings.agencyLocalTHB}">
+      <span class="help">Asia contract band of $30–70/hr at the current rate.</span>
+    </div>
+    <div class="field">
+      <label for="s-glo">Global agency ($ / hour)</label>
+      <input class="num-in" id="s-glo" name="agencyGlobalUSD" type="number" min="1" step="5" value="${settings.agencyGlobalUSD}">
+      <span class="help">Mid of US $100–200 and W. Europe $80–150.</span>
+    </div>
+    <div class="field" style="grid-column:1/-1">
+      <span class="help" id="rateEcho"></span>
+    </div>`;
+  $("#s-scen").value = settings.agencyScenario;
+
+  host.addEventListener("input", async (e) => {
+    const n = e.target.name; if (!n) return;
+    settings[n] = e.target.type === "number" ? num(e.target.value, settings[n]) : e.target.value;
+    updateRateEcho(); renderAll(); await saveSettings();
+    setStatus("#setStatus", "Saved.");
+  });
+  host.addEventListener("change", (e) => { if (e.target.name === "agencyScenario") renderAll(); });
+  updateRateEcho();
+}
+function updateRateEcho(){
+  const el = $("#rateEcho"); if (!el) return;
+  const a = agencyRateTHB(), i = num(settings.internalRateTHB, 400), fx = num(settings.fx, 32.87);
+  el.textContent =
+    `In force: your time ฿${i.toLocaleString()}/h ($${(i/fx).toFixed(2)}/h) · ` +
+    `avoided quotes valued at ฿${Math.round(a).toLocaleString()}/h ($${(a/fx).toFixed(0)}/h) · ` +
+    `multiple ${(a/i).toFixed(1)}×.`;
+}
+
+/* ============================ add / import ============================ */
+function openAdd(){
+  const host = $("#addPanelHost");
+  if (host.dataset.open === "1"){ host.innerHTML = ""; host.dataset.open = "0"; return; }
+  $("#importPanelHost").innerHTML = ""; $("#importPanelHost").dataset.open = "0";
+  host.dataset.open = "1";
+  host.innerHTML = `
+    <div class="panel">
+      <h3 style="font-size:15px;margin-bottom:4px">Add a deliverable</h3>
+      <p class="sub" style="font-size:12.5px;color:var(--muted);margin-bottom:16px">
+        Leave the recurring fields at zero for one-off builds that replaced nothing manual.</p>
+      <form id="addForm" class="grid-form">
+        <div class="field"><label for="f-stream">Stream</label>
+          <select id="f-stream" name="stream">${STREAMS.map(s=>`<option>${esc(s.id)}</option>`).join("")}</select></div>
+        <div class="field" style="grid-column:span 2"><label for="f-title">What you built</label>
+          <input id="f-title" name="title" required placeholder="Daily Sales &amp; Margin Report"></div>
+        <div class="field"><label for="f-cx">Complexity</label>
+          <select id="f-cx" name="complexity">
+            <option value="simple">Simple</option>
+            <option value="standard" selected>Standard</option>
+            <option value="complex">Complex</option>
+          </select><span class="help" id="benchEcho"></span></div>
+        <div class="field"><label for="f-yh">Hours you spent</label>
+          <input class="num-in" id="f-yh" name="yourHours" type="number" min="0" step="0.5" value="0" required></div>
+        <div class="field"><label for="f-mh">Manual hours it replaced, per run</label>
+          <input class="num-in" id="f-mh" name="manualHoursPerRun" type="number" min="0" step="0.25" value="0">
+          <span class="help">What one person used to spend each time.</span></div>
+        <div class="field"><label for="f-rp">Runs per year</label>
+          <input class="num-in" id="f-rp" name="runsPerYear" type="number" min="0" step="1" value="0">
+          <span class="help">Weekly = 52, monthly = 12, daily = 250.</span></div>
+        <div class="field"><label for="f-up">Your upkeep, hours per year</label>
+          <input class="num-in" id="f-up" name="upkeepHoursPerYear" type="number" min="0" step="0.5" value="0"></div>
+        <div class="field"><label for="f-bm">Benchmark hours (optional)</label>
+          <input class="num-in" id="f-bm" name="benchmarkHours" type="number" min="0" step="1" placeholder="auto">
+          <span class="help">Blank uses the published default for this stream.</span></div>
+        <div class="field"><label for="f-dt">Delivered</label>
+          <input id="f-dt" name="delivered" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+        <div class="field" style="grid-column:1/-1;flex-direction:row;gap:10px;align-items:center">
+          <button class="btn primary" type="submit">Save to ledger</button>
+          <button class="btn" type="button" id="addCancel">Cancel</button>
+          <span class="status" id="addStatus"></span>
+        </div>
+      </form>
+    </div>`;
+
+  const echo = () => {
+    const s = $("#f-stream").value, c = $("#f-cx").value;
+    const b = (BENCH[s] || BENCH["VS Code"])[c];
+    $("#benchEcho").textContent = `Benchmark for this: ${b} h` +
+      (BENCH_SOURCED[s] ? "" : " (derived, not published)");
+  };
+  $("#f-stream").addEventListener("change", echo);
+  $("#f-cx").addEventListener("change", echo);
+  echo();
+
+  $("#addCancel").addEventListener("click", () => { host.innerHTML = ""; host.dataset.open = "0"; });
+  $("#addForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const item = {
+      stream:fd.get("stream"), title:String(fd.get("title")).trim(),
+      complexity:fd.get("complexity"),
+      yourHours:num(fd.get("yourHours")), manualHoursPerRun:num(fd.get("manualHoursPerRun")),
+      runsPerYear:num(fd.get("runsPerYear")), upkeepHoursPerYear:num(fd.get("upkeepHoursPerYear")),
+      benchmarkHours:num(fd.get("benchmarkHours"), 0),
+      delivered:fd.get("delivered") || "", source:"manual",
+    };
+    if (!item.title){ setStatus("#addStatus", "Give it a name first.", true); return; }
+    setStatus("#addStatus", "Saving…");
+    try {
+      await addItem(item);
+      host.innerHTML = ""; host.dataset.open = "0";
+    } catch (err){
+      setStatus("#addStatus", "Could not save: " + (err && err.message || err), true);
+    }
+  });
+}
+
+function openImport(){
+  const host = $("#importPanelHost");
+  if (host.dataset.open === "1"){ host.innerHTML = ""; host.dataset.open = "0"; return; }
+  $("#addPanelHost").innerHTML = ""; $("#addPanelHost").dataset.open = "0";
+  host.dataset.open = "1";
+  host.innerHTML = `
+    <div class="panel">
+      <h3 style="font-size:15px;margin-bottom:4px">Import a machine scan</h3>
+      <p class="sub" style="font-size:12.5px;color:var(--muted);margin-bottom:14px">
+        Run <span class="num">node tools/scan-my-work.mjs</span> (or
+        <span class="num">.\\Scan-MyWork.ps1</span> on Windows) on your own PC, then paste the
+        contents of <span class="num">my-work-inventory.json</span> below. The scan knows what you
+        built and how long you worked on it; it cannot know what manual work it replaced, so those
+        fields import as zero for you to fill in.</p>
+      <textarea id="impText" placeholder='{ "schema": "work-savings-inventory/v1", … }'></textarea>
+      <div class="grid-form" style="margin-top:14px">
+        <div class="field"><label for="imp-hpd">Hours per active day</label>
+          <input class="num-in" id="imp-hpd" type="number" min="0.5" step="0.5" value="3">
+          <span class="help">Git history gives days you committed, not hours. This converts them —
+            an estimate you should correct per row.</span></div>
+        <div class="field"><label for="imp-cx">Assume complexity</label>
+          <select id="imp-cx"><option value="simple">Simple</option>
+            <option value="standard" selected>Standard</option>
+            <option value="complex">Complex</option></select></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="impGo">Import items</button>
+        <button class="btn" type="button" id="impCancel">Cancel</button>
+      </div>
+      <div class="status" id="impStatus"></div>
+    </div>`;
+
+  $("#impCancel").addEventListener("click", () => { host.innerHTML = ""; host.dataset.open = "0"; });
+  $("#impGo").addEventListener("click", async () => {
+    let parsed;
+    try { parsed = JSON.parse($("#impText").value); }
+    catch { setStatus("#impStatus", "That is not valid JSON. Paste the whole file, braces included.", true); return; }
+
+    const raw = Array.isArray(parsed) ? parsed : parsed.items;
+    if (!Array.isArray(raw) || !raw.length){
+      setStatus("#impStatus", "No items found. Expected the scanner's \"items\" array.", true); return;
+    }
+    const hpd = num($("#imp-hpd").value, 3), cx = $("#imp-cx").value;
+    const mapped = raw
+      .filter(r => r && r.title && STREAMS.some(s => s.id === r.stream))
+      .map(r => {
+        const days = r.git && num(r.git.activeDays, 0);
+        return {
+          stream:r.stream, title:String(r.title).slice(0,120), complexity:cx,
+          yourHours: days ? Math.round(days * hpd * 10) / 10 : 0,
+          manualHoursPerRun:0, runsPerYear:0, upkeepHoursPerYear:0, benchmarkHours:0,
+          delivered: (r.git && r.git.lastCommit) || r.modified || "",
+          source:"scan", scanPath:String(r.path || "").slice(0,300),
+        };
+      });
+    if (!mapped.length){
+      setStatus("#impStatus", "Nothing matched the three streams.", true); return;
+    }
+    setStatus("#impStatus", `Importing ${mapped.length}…`);
+    try {
+      await addMany(mapped);
+      host.innerHTML = ""; host.dataset.open = "0";
+    } catch (e){
+      setStatus("#impStatus", "Import failed partway: " + (e && e.message || e), true);
+    }
+  });
+}
+
+/* ================================ CSV ================================ */
+async function exportCsv(){
+  const list = showing();
+  const head = ["Stream","Deliverable","Complexity","Delivered","YourHours","BenchmarkHours",
+                "AnnualHoursSaved","RecurringTHB","AvoidedTHB","Year1THB","Source"];
+  const q = (v) => `"${String(v ?? "").replace(/"/g,'""')}"`;
+  const rows = list.map(it => {
+    const c = compute(it);
+    return [it.stream, it.title, it.complexity || "standard", it.delivered || "",
+            c.yourHours, c.bench, c.annualHours, Math.round(c.recurringTHB),
+            Math.round(c.avoidedTHB), Math.round(c.year1THB),
+            it.demo ? "EXAMPLE — not real data" : (it.source || "manual")].map(q).join(",");
+  });
+  const t = totals(list);
+  rows.push([ "TOTAL","","","", t.yourHours, t.bench, t.annualHours,
+              Math.round(t.recurringTHB), Math.round(t.avoidedTHB), Math.round(t.year1THB), ""
+            ].map(q).join(","));
+  const csv = [head.map(q).join(","), ...rows].join("\r\n");
+
+  try {
+    await downloads.save({ filename:"work-savings-ledger.csv", data:csv });
+  } catch (e){
+    const code = e && e.code;
+    if (code === "declined") return;
+    alert(code === "rate_limited"
+      ? "A save prompt is already open. Finish it, then try again."
+      : "Could not offer the file: " + (e && e.message || code || "unknown"));
+  }
+}
+
+/* =============================== wiring =============================== */
+$("#cur").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-cur]"); if (!b) return;
+  settings.currency = b.dataset.cur; syncControls(); renderAll(); await saveSettings();
+});
+$("#fx").addEventListener("input", async (e) => {
+  const v = num(e.target.value, 0); if (v <= 0) return;
+  settings.fx = v; renderAll(); updateRateEcho(); await saveSettings();
+});
+$("#btnAdd").addEventListener("click", openAdd);
+$("#btnImport").addEventListener("click", openImport);
+$("#btnCsv").addEventListener("click", exportCsv);
+
+/* Render immediately from defaults so the page is never an empty shell,
+   then light up storage when (and if) it resolves. */
+$("#btnCsv").hidden = true;
+syncControls();
+renderAll();
+connect();
+window.addEventListener("resize", () => { renderChart1(); renderChart2(); });
+</script>
